@@ -121,7 +121,10 @@ export function ConsentProvider({
     let active = true;
     void import("@/lib/analytics/ga4-adapter").then(async ({ createGa4Adapter }) => {
       if (!active || !configuration.analyticsAvailable) return;
-      const adapter = createGa4Adapter({ measurementId: configuration.measurementId });
+      const adapter = createGa4Adapter({
+        debugMode: configuration.debugMode,
+        measurementId: configuration.measurementId,
+      });
       adapterRef.current = adapter;
       const lifecycle = await adapter.load();
       if (active && lifecycle === "ready") {
