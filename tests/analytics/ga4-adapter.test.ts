@@ -81,6 +81,33 @@ describe("first-party provider adapter", () => {
     expect(dataLayer.every((command) => !Array.isArray(command))).toBe(true);
   });
 
+  it("marks every DebugView verification event explicitly", async () => {
+    vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(true);
+    const adapter = createGa4Adapter({
+      debugMode: true,
+      measurementId: "provider-id",
+      timeoutMilliseconds: 1000,
+    });
+    const loading = adapter.load();
+    document.querySelector("script#youtoola-ga4")!.dispatchEvent(new Event("load"));
+    expect(await loading).toBe("ready");
+
+    expect(adapter.track(event)).toBe("accepted");
+    expect(adapter.trackPageView({ page_location: "https://www.youtoola.com/test", page_title: "Test" })).toBe(true);
+
+    const commands = window.dataLayer?.map((entry) => Array.from(entry as IArguments)) ?? [];
+    expect(commands).toContainEqual([
+      "event",
+      "tool_view",
+      expect.objectContaining({ debug_mode: true }),
+    ]);
+    expect(commands).toContainEqual([
+      "event",
+      "page_view",
+      expect.objectContaining({ debug_mode: true }),
+    ]);
+  });
+
   it("deduplicates concurrent and repeated provider loads", async () => {
     vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(true);
     const adapter = createGa4Adapter({ measurementId: "provider-id", timeoutMilliseconds: 1000 });
