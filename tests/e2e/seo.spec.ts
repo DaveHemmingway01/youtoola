@@ -114,9 +114,9 @@ for (const path of ["/about", "/methodology"]) {
   });
 }
 
-test("privacy page reflects dormant analytics and the accepted legal review", async ({ page }) => {
+test("privacy page reflects consent-gated analytics and the accepted legal review", async ({ page }) => {
   await page.goto("/privacy");
-  await expect(page.getByText("Optional Google Analytics 4 (GA4) is currently off.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Optional Google Analytics 4 (GA4) is available in Production only after an", { exact: false })).toBeVisible();
   await expect(page.getByText("Qualified privacy review recorded", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: "privacy@youtoola.com" })).toHaveAttribute(
     "href",
