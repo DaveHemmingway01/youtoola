@@ -135,7 +135,10 @@ export function createGa4Adapter({
       if (lifecycle === "timed-out") return "timeout";
       if (lifecycle !== "ready") return "provider-failure";
       const mapped = mapAnalyticsEventToGa4(event);
-      command("event", mapped.eventName, { ...mapped.parameters });
+      command("event", mapped.eventName, {
+        ...mapped.parameters,
+        ...(debugMode ? { debug_mode: true } : {}),
+      });
       return "accepted";
     },
     trackPageView(pageView) {
@@ -143,6 +146,7 @@ export function createGa4Adapter({
       command("event", "page_view", {
         page_location: pageView.page_location,
         page_title: pageView.page_title,
+        ...(debugMode ? { debug_mode: true } : {}),
       });
       return true;
     },
