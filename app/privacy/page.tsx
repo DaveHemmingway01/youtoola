@@ -28,10 +28,9 @@ export default function PrivacyPage() {
       <p className="eyebrow">Current platform practices</p>
       <h1>{definition.title}</h1>
       <p className="lede">
-        This page describes Youtoola’s current data practices and the dormant
-        analytics controls prepared for a possible future launch. The privacy design
-        has completed qualified review, but optional analytics remains off until the
-        separate configuration, REVIEW and SHIP gates are complete.
+        This page describes Youtoola’s current data practices, including the optional
+        analytics controls available in Production. Analytics is used only after an
+        explicit consent choice and remains optional for the core experience.
       </p>
 
       <section aria-labelledby="core-experience">
@@ -47,21 +46,20 @@ export default function PrivacyPage() {
       <section aria-labelledby="current-measurement">
         <h2 id="current-measurement">Optional analytics</h2>
         <p>
-          Optional Google Analytics 4 (GA4) is currently off. No analytics script or
-          provider cookie is loaded while the service is dormant. If it is approved in
-          future, it will load only after an explicit Accept analytics choice and only
-          in Production. Rejecting or withdrawing consent must keep analytics disabled.
+          Optional Google Analytics 4 (GA4) is available in Production only after an
+          explicit Accept analytics choice. Rejecting or withdrawing consent keeps
+          analytics disabled. No GA4 script or provider cookie is loaded before that
+          consent choice.
         </p>
         <p>
-          A first-party <code>youtoola_consent</code> preference cookie may then record
-          either rejection or analytics permission for up to 180 days. It contains no
-          user ID, timestamp, utility input, result, or arbitrary JSON. No preference
-          cookie is written automatically while analytics is off.
+          A first-party <code>youtoola_consent</code> preference cookie records either
+          rejection or analytics permission for up to 180 days. It contains no user ID,
+          timestamp, utility input, result, or arbitrary JSON.
         </p>
       </section>
 
       <section aria-labelledby="measurement-data">
-        <h2 id="measurement-data">What future measurement may include</h2>
+        <h2 id="measurement-data">What measurement may include</h2>
         <p>
           Approved event categories cover tool views, starts, validation categories,
           completions, result actions, related-tool movement, and separately approved
@@ -104,11 +102,11 @@ export default function PrivacyPage() {
       <section aria-labelledby="future-changes">
         <h2 id="future-changes">Future material changes</h2>
         <p>
-          Analytics, advertising, accounts, uploads, saved data, or other persistence
-          cannot be introduced without an immediate privacy review before release. This
-          page must be updated before those practices become active, with appropriate
-          consent handling and qualified legal/privacy review completed before analytics
-          activation. A contact route must also be approved before activation.
+          Advertising, accounts, uploads, saved data, or other persistence cannot be
+          introduced without an immediate privacy review before release. This page must
+          be updated before those practices become active, with appropriate consent
+          handling and qualified legal/privacy review. A contact route must also be
+          approved before activation.
         </p>
       </section>
 
@@ -132,7 +130,7 @@ export default function PrivacyPage() {
         <p><strong>Content owner:</strong> {definition.owner}</p>
         <p><strong>Policy version:</strong> 1</p>
         <p><strong>Reviewed:</strong> <time dateTime="2026-07-15">15 July 2026</time></p>
-        <p><strong>Review status:</strong> Qualified privacy review recorded as YT-PRIV-2026-07-15-01. Analytics remains inactive.</p>
+        <p><strong>Review status:</strong> Qualified privacy review recorded as YT-PRIV-2026-07-15-01. Optional GA4 is active in Production with explicit consent.</p>
       </footer>
     </article>
   );
