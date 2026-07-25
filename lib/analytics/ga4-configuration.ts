@@ -3,10 +3,12 @@ import { resolveRuntimeEnvironment, type RuntimeEnvironment } from "../environme
 
 export const ANALYTICS_ENABLED_VARIABLE = "YOUTOOLA_ANALYTICS_ENABLED" as const;
 export const ANALYTICS_IDENTIFIER_VARIABLE = "YOUTOOLA_GA4_MEASUREMENT_ID" as const;
+export const ANALYTICS_DEBUG_MODE_VARIABLE = "YOUTOOLA_GA4_DEBUG_MODE" as const;
 
 type EnvironmentSource = Readonly<Record<string, string | undefined>>;
 
 export interface Ga4Configuration {
+  debugMode: boolean;
   enabled: boolean;
   environment: RuntimeEnvironment;
   measurementId?: string;
@@ -25,13 +27,18 @@ export function resolveGa4Configuration(
   const environment = resolveRuntimeEnvironment(source);
   const rawEnabled = source[ANALYTICS_ENABLED_VARIABLE]?.trim() ?? "";
   const measurementId = source[ANALYTICS_IDENTIFIER_VARIABLE]?.trim() ?? "";
+  const rawDebugMode = source[ANALYTICS_DEBUG_MODE_VARIABLE]?.trim() ?? "";
 
   if (!["", "false", "true"].includes(rawEnabled)) {
     throw new Error(`${ANALYTICS_ENABLED_VARIABLE} must be true, false, or absent.`);
   }
+  if (!["", "false", "true"].includes(rawDebugMode)) {
+    throw new Error(`${ANALYTICS_DEBUG_MODE_VARIABLE} must be true, false, or absent.`);
+  }
 
   const enabled = rawEnabled === "true";
-  if (environment !== "production" && (enabled || measurementId.length > 0)) {
+  const debugMode = rawDebugMode === "true";
+  if (environment !== "production" && (enabled || debugMode || measurementId.length > 0)) {
     throw new Error("Analytics configuration is prohibited outside Production.");
   }
   if (environment === "production" && enabled && !isValidGa4MeasurementId(measurementId)) {
@@ -44,6 +51,7 @@ export function resolveGa4Configuration(
       : Object.freeze([] as string[]);
 
   return Object.freeze({
+    debugMode,
     enabled,
     environment,
     ...(enabled ? { measurementId } : {}),
@@ -53,7 +61,7 @@ export function resolveGa4Configuration(
 
 export type ClientGrowthConfiguration =
   | Readonly<{ analyticsAvailable: false; environment: RuntimeEnvironment; secureCookie: boolean }>
-  | Readonly<{ analyticsAvailable: true; environment: "production"; measurementId: string; secureCookie: true }>;
+  | Readonly<{ analyticsAvailable: true; debugMode: boolean; environment: "production"; measurementId: string; secureCookie: true }>;
 
 export function createClientGrowthConfiguration(
   configuration: Ga4Configuration,
@@ -65,6 +73,7 @@ export function createClientGrowthConfiguration(
   ) {
     return Object.freeze({
       analyticsAvailable: true,
+      debugMode: configuration.debugMode,
       environment: "production",
       measurementId: configuration.measurementId,
       secureCookie: true,

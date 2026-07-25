@@ -6,7 +6,7 @@ describe("server-owned analytics configuration", () => {
   const syntheticValidIdentifier = `G-${"A".repeat(5)}`;
   it("defaults to disabled and sends no identifier to the client", () => {
     const configuration = resolveGa4Configuration({});
-    expect(configuration).toEqual({ enabled: false, environment: "local", warnings: [] });
+    expect(configuration).toEqual({ debugMode: false, enabled: false, environment: "local", warnings: [] });
     expect(createClientGrowthConfiguration(configuration)).toEqual({ analyticsAvailable: false, environment: "local", secureCookie: false });
   });
 
@@ -17,8 +17,15 @@ describe("server-owned analytics configuration", () => {
 
   it("fails invalid activation and enabled Production without a valid identifier", () => {
     expect(() => resolveGa4Configuration({ YOUTOOLA_ANALYTICS_ENABLED: "yes" })).toThrow(/true, false/);
+    expect(() => resolveGa4Configuration({ YOUTOOLA_GA4_DEBUG_MODE: "yes" })).toThrow(/true, false/);
     expect(() => resolveGa4Configuration({ YOUTOOLA_ENV: "production", YOUTOOLA_ANALYTICS_ENABLED: "true" })).toThrow(/valid bounded/);
     expect(() => resolveGa4Configuration({ YOUTOOLA_ENV: "production", YOUTOOLA_ANALYTICS_ENABLED: "true", YOUTOOLA_GA4_MEASUREMENT_ID: "g-lower" })).toThrow(/valid bounded/);
+  });
+
+  it("allows a default-off debug switch only in Production", () => {
+    expect(resolveGa4Configuration({ YOUTOOLA_ENV: "production" }).debugMode).toBe(false);
+    expect(resolveGa4Configuration({ YOUTOOLA_ENV: "production", YOUTOOLA_GA4_DEBUG_MODE: "true" }).debugMode).toBe(true);
+    expect(() => resolveGa4Configuration({ YOUTOOLA_ENV: "preview", YOUTOOLA_GA4_DEBUG_MODE: "true" })).toThrow(/prohibited/);
   });
 
   it("enforces the exact measurement identifier boundary", () => {

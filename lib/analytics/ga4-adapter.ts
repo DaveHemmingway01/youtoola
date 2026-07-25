@@ -37,9 +37,11 @@ export const GA4_CSP_ORIGINS = Object.freeze({
 const SCRIPT_ORIGIN = GA4_CSP_ORIGINS.script[0];
 
 export function createGa4Adapter({
+  debugMode = false,
   measurementId,
   timeoutMilliseconds = 4_000,
 }: {
+  debugMode?: boolean;
   measurementId: string;
   timeoutMilliseconds?: number;
 }): Ga4Adapter {
@@ -117,6 +119,7 @@ export function createGa4Adapter({
               allow_ad_personalization_signals: false,
               allow_google_signals: false,
               send_page_view: false,
+              ...(debugMode ? { debug_mode: true } : {}),
             });
           }
           resolve(lifecycle);
